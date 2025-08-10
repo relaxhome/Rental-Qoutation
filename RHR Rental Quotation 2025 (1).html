@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Annual Rental Quotation Generator</title>
+    <style>
+        /* Base Styles */
+        body {
+            font-family: "Times New Roman", Times, serif;
+            margin: 10px;
+            line-height: 1.5;
+            font-size: 12px;
+        }
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            font-size: 18px;
+            font-weight: bold;
+            color: green;
+            margin: 10px 0;
+        }
+        .form-section {
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 12px;
+            font-family: "Times New Roman", Times, serif;
+        }
+        
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 12px;
+            font-family: "Times New Roman", Times, serif;
+        }
+        th {
+            font-size: 14px;
+            font-weight: bold;
+            background-color: black;
+            color: white;
+            padding: 8px;
+            text-align: left;
+        }
+        td {
+            padding: 6px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+        .total-row {
+            font-size: 14px;
+            font-weight: bold;
+            background-color: darkblue;
+            color: white;
+            border-top: 2px solid #000;
+        }
+        
+        /* Utility Classes */
+        .hidden {
+            display: none;
+        }
+        
+        /* Button Styles */
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 15px;
+            width: 100%;
+            font-family: "Times New Roman", Times, serif;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        /* Print Styles */
+        @media print {
+            body * {
+                visibility: hidden;
+                font-family: "Times New Roman", Times, serif !important;
+            }
+            #quotationResult, #quotationResult * {
+                visibility: visible;
+                font-family: "Times New Roman", Times, serif !important;
+            }
+            #quotationResult {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                font-size: 12pt;
+                margin: 0;
+                padding: 10px;
+            }
+            .header h1 {
+                font-size: 18pt !important;
+                font-weight: bold !important;
+                color: green !important;
+                text-align: center;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin: 10pt 0 !important;
+                font-size: 12pt !important;
+            }
+            th {
+                font-size: 14pt !important;
+                font-weight: bold !important;
+                background-color: black !important;
+                color: white !important;
+                padding: 8pt !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            td {
+                padding: 6pt !important;
+                border: 1pt solid #ddd !important;
+            }
+            .total-row {
+                font-size: 14pt !important;
+                font-weight: bold !important;
+                background-color: darkblue !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            button {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Annual Rental Quotation Generator</h1>
+        </div>
+        
+        <!-- Form Input Section -->
+        <div class="form-section">
+            <div class="form-group">
+                <label for="propertyType">Property Type:</label>
+                <select id="propertyType" onchange="togglePropertyFields()">
+                    <option value="commercial">Commercial</option>
+                    <option value="residential">Residential</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="unitType">Unit Type:</label>
+                <select id="unitType" onchange="toggleBHKField()"></select>
+            </div>
+            
+            <div id="bhkField" class="form-group hidden">
+                <label for="bedrooms">Bedrooms:</label>
+                <input type="text" id="bedrooms" placeholder="Enter number"> BHK
+            </div>
+            
+            <div class="form-group">
+                <label for="unitNo">Unit No:</label>
+                <input type="text" id="unitNo" placeholder="e.g., M6 or 101">
+            </div>
+            
+            <div class="form-group">
+                <label for="unitSize">Unit Size (sqft):</label>
+                <input type="number" id="unitSize" placeholder="e.g., 900">
+            </div>
+            
+            <div id="powerSupplyField" class="form-group">
+                <label for="powerSupply">Power Supply (KW):</label>
+                <input type="number" id="powerSupply" placeholder="e.g., 50">
+            </div>
+            
+            <div class="form-group">
+                <label for="paymentTerms">Payment Terms (Number of Cheques):</label>
+                <input type="number" id="paymentTerms" placeholder="e.g., 4" min="1">
+            </div>
+        </div>
+        
+        <!-- Payment Details Section -->
+        <div class="form-section">
+            <h2>Payment Details</h2>
+            
+            <div class="form-group">
+                <label for="totalRent">Total Rent (AED):</label>
+                <input type="number" id="totalRent" placeholder="e.g., 115000">
+            </div>
+            
+            <div class="form-group">
+                <label>Security Deposit:</label>
+                <div style="display: flex; gap: 10px;">
+                    <select id="securityDepositType" onchange="toggleDepositInput()" style="width: 30%;">
+                        <option value="percentage">Percentage</option>
+                        <option value="fixed">Fixed Amount</option>
+                    </select>
+                    <input type="number" id="securityDepositValue" placeholder="e.g., 5" style="width: 70%;">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Commission:</label>
+                <div style="display: flex; gap: 10px;">
+                    <select id="commissionType" onchange="toggleCommissionInput()" style="width: 30%;">
+                        <option value="percentage">Percentage</option>
+                        <option value="fixed">Fixed Amount</option>
+                    </select>
+                    <input type="number" id="commissionValue" placeholder="e.g., 5" style="width: 70%;">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="ejariFee">Ejari + Management Fee (AED):</label>
+                <input type="number" id="ejariFee" placeholder="e.g., 500">
+            </div>
+            
+            <div class="form-group">
+                <label for="chillerCharges">Chiller Charges (AED):</label>
+                <input type="number" id="chillerCharges" placeholder="e.g., 1200">
+            </div>
+            
+            <div class="form-group">
+                <label for="parkingFee">Parking Fee (AED):</label>
+                <input type="number" id="parkingFee" placeholder="e.g., 500">
+            </div>
+        </div>
+        
+        <button onclick="generateQuotation()">Generate Quotation</button>
+        
+        <!-- Quotation Result Section -->
+        <div id="quotationResult" class="hidden">
+            <div class="header">
+                <h1> RHR Annual Rental Quotation</h1>
+            </div>
+            
+            <div class="form-section">
+                <p><strong>Property Type:</strong> <span id="resultPropertyType"></span></p>
+                <p><strong>Unit Type:</strong> <span id="resultUnitType"></span></p>
+                <p id="resultBHK" class="hidden"><strong>Bedrooms:</strong> <span id="resultBedrooms"></span></p>
+                <p><strong>Unit No:</strong> <span id="resultUnitNo"></span></p>
+                <p><strong>Unit Size:</strong> <span id="resultUnitSize"></span> sqft</p>
+                <p id="resultPowerSupply" class="hidden"><strong>Power Supply:</strong> <span id="resultPowerSupplyValue"></span> KW</p>
+                <p><strong>Payment Terms:</strong> <span id="resultPaymentTerms"></span> Cheques</p>
+            </div>
+            
+            <table>
+                <tr>
+                    <th>Description</th>
+                    <th>Amount (AED)</th>
+                </tr>
+                <tr>
+                    <td>Total Rent</td>
+                    <td id="resultTotalRent"></td>
+                </tr>
+                <tr>
+                    <td>First Cheque</td>
+                    <td id="resultFirstCheque"></td>
+                </tr>
+                <tr>
+                    <td>Security Deposit (<span id="resultSecurityDepositPercentage"></span>)</td>
+                    <td id="resultSecurityDeposit"></td>
+                </tr>
+                <tr id="resultVATRow" class="hidden">
+                    <td>VAT on Rent (5%)</td>
+                    <td id="resultVAT"></td>
+                </tr>
+                <tr>
+                    <td>Commission (<span id="resultCommissionPercentage"></span>)</td>
+                    <td id="resultCommission"></td>
+                </tr>
+                <tr>
+                    <td>Ejari + Management Fee</td>
+                    <td id="resultEjariFee"></td>
+                </tr>
+                <tr>
+                    <td>Chiller Charges</td>
+                    <td id="resultChillerCharges"></td>
+                </tr>
+                <tr>
+                    <td>Parking Fee</td>
+                    <td id="resultParkingFee"></td>
+                </tr>
+                <tr class="total-row">
+                    <td>Total Amount</td>
+                    <td id="resultTotalAmount"></td>
+                </tr>
+                <tr class="total-row">
+                    <td>Total Initial Amount</td>
+                    <td id="resultTotalInitialAmount"></td>
+                </tr>
+            </table>
+            
+            <button onclick="printQuotation()" style="margin-top: 20px;">Print Quotation</button>
+        </div>
+    </div>
+
+    <script>
+        // Initialize unit types based on property type
+        function togglePropertyFields() {
+            const propertyType = document.getElementById('propertyType').value;
+            const unitTypeSelect = document.getElementById('unitType');
+            const powerSupplyField = document.getElementById('powerSupplyField');
+            const vatRow = document.getElementById('resultVATRow');
+            
+            // Clear existing options
+            unitTypeSelect.innerHTML = '';
+            
+            if (propertyType === 'commercial') {
+                // Commercial options
+                ['Office', 'Shop', 'Warehouse'].forEach(type => {
+                    const option = document.createElement('option');
+                    option.value = type.toLowerCase();
+                    option.textContent = type;
+                    unitTypeSelect.appendChild(option);
+                });
+                
+                powerSupplyField.classList.remove('hidden');
+                vatRow.classList.remove('hidden');
+            } else {
+                // Residential options
+                ['Studio', 'Apartment', 'Villa'].forEach(type => {
+                    const option = document.createElement('option');
+                    option.value = type.toLowerCase();
+                    option.textContent = type;
+                    unitTypeSelect.appendChild(option);
+                });
+                
+                powerSupplyField.classList.add('hidden');
+                vatRow.classList.add('hidden');
+            }
+            
+            // Trigger unit type change to update BHK field
+            toggleBHKField();
+        }
+        
+        // Show/hide BHK field based on unit type
+        function toggleBHKField() {
+            const unitType = document.getElementById('unitType').value;
+            const bhkField = document.getElementById('bhkField');
+            
+            if (unitType === 'studio') {
+                bhkField.classList.add('hidden');
+            } else {
+                bhkField.classList.remove('hidden');
+            }
+        }
+        
+        // Toggle security deposit input label
+        function toggleDepositInput() {
+            const type = document.getElementById('securityDepositType').value;
+            const input = document.getElementById('securityDepositValue');
+            
+            if (type === 'percentage') {
+                input.placeholder = 'e.g., 5 (for 5%)';
+            } else {
+                input.placeholder = 'e.g., 5000 (fixed amount)';
+            }
+        }
+        
+        // Toggle commission input label
+        function toggleCommissionInput() {
+            const type = document.getElementById('commissionType').value;
+            const input = document.getElementById('commissionValue');
+            
+            if (type === 'percentage') {
+                input.placeholder = 'e.g., 5 (for 5%)';
+            } else {
+                input.placeholder = 'e.g., 5000 (fixed amount)';
+            }
+        }
+        
+        // Calculate security deposit amount
+        function calculateSecurityDeposit(totalRent) {
+            const type = document.getElementById('securityDepositType').value;
+            const value = parseFloat(document.getElementById('securityDepositValue').value) || 0;
+            
+            if (type === 'percentage') {
+                return (totalRent * value) / 100;
+            } else {
+                return value;
+            }
+        }
+        
+        // Calculate commission amount
+        function calculateCommission(totalRent) {
+            const type = document.getElementById('commissionType').value;
+            const value = parseFloat(document.getElementById('commissionValue').value) || 0;
+            
+            if (type === 'percentage') {
+                return (totalRent * value) / 100;
+            } else {
+                return value;
+            }
+        }
+        
+        // Generate the quotation
+        function generateQuotation() {
+            // Get all input values
+            const propertyType = document.getElementById('propertyType').value;
+            const unitType = document.getElementById('unitType').value;
+            const bedrooms = document.getElementById('bedrooms').value;
+            const unitNo = document.getElementById('unitNo').value;
+            const unitSize = document.getElementById('unitSize').value;
+            const powerSupply = document.getElementById('powerSupply').value;
+            const paymentTerms = parseInt(document.getElementById('paymentTerms').value) || 1;
+            const totalRent = parseFloat(document.getElementById('totalRent').value) || 0;
+            const ejariFee = parseFloat(document.getElementById('ejariFee').value) || 0;
+            const chillerCharges = parseFloat(document.getElementById('chillerCharges').value) || 0;
+            const parkingFee = parseFloat(document.getElementById('parkingFee').value) || 0;
+            
+            // Calculate amounts
+            const firstCheque = totalRent / paymentTerms;
+            const securityDeposit = calculateSecurityDeposit(totalRent);
+            const commission = calculateCommission(totalRent);
+            const vat = (propertyType === 'commercial') ? (totalRent * 0.05) : 0;
+            
+            // Calculate totals
+            const totalAmount = totalRent + securityDeposit + vat + commission + ejariFee + chillerCharges + parkingFee;
+            const totalInitialAmount = firstCheque + securityDeposit + vat + commission + ejariFee;
+            
+            // Display results
+            document.getElementById('resultPropertyType').textContent = propertyType.charAt(0).toUpperCase() + propertyType.slice(1);
+            document.getElementById('resultUnitType').textContent = unitType.charAt(0).toUpperCase() + unitType.slice(1);
+            
+            if (unitType !== 'studio' && bedrooms) {
+                document.getElementById('resultBHK').classList.remove('hidden');
+                document.getElementById('resultBedrooms').textContent = bedrooms + ' BHK';
+            } else {
+                document.getElementById('resultBHK').classList.add('hidden');
+            }
+            
+            document.getElementById('resultUnitNo').textContent = unitNo;
+            document.getElementById('resultUnitSize').textContent = unitSize;
+            
+            if (propertyType === 'commercial') {
+                document.getElementById('resultPowerSupply').classList.remove('hidden');
+                document.getElementById('resultPowerSupplyValue').textContent = powerSupply;
+            } else {
+                document.getElementById('resultPowerSupply').classList.add('hidden');
+            }
+            
+            document.getElementById('resultPaymentTerms').textContent = paymentTerms;
+            document.getElementById('resultTotalRent').textContent = totalRent.toFixed(2);
+            document.getElementById('resultFirstCheque').textContent = firstCheque.toFixed(2);
+            
+            const securityDepositType = document.getElementById('securityDepositType').value;
+            const securityDepositValue = document.getElementById('securityDepositValue').value;
+            document.getElementById('resultSecurityDepositPercentage').textContent = 
+                (securityDepositType === 'percentage') ? securityDepositValue + '%' : 'Fixed';
+            document.getElementById('resultSecurityDeposit').textContent = securityDeposit.toFixed(2);
+            
+            if (propertyType === 'commercial') {
+                document.getElementById('resultVAT').textContent = vat.toFixed(2);
+            }
+            
+            const commissionType = document.getElementById('commissionType').value;
+            const commissionValue = document.getElementById('commissionValue').value;
+            document.getElementById('resultCommissionPercentage').textContent = 
+                (commissionType === 'percentage') ? commissionValue + '%' : 'Fixed';
+            document.getElementById('resultCommission').textContent = commission.toFixed(2);
+            
+            document.getElementById('resultEjariFee').textContent = ejariFee.toFixed(2);
+            document.getElementById('resultChillerCharges').textContent = chillerCharges.toFixed(2);
+            document.getElementById('resultParkingFee').textContent = parkingFee.toFixed(2);
+            document.getElementById('resultTotalAmount').textContent = totalAmount.toFixed(2);
+            document.getElementById('resultTotalInitialAmount').textContent = totalInitialAmount.toFixed(2);
+            
+            // Show the result section
+            document.getElementById('quotationResult').classList.remove('hidden');
+            
+            // Scroll to the result
+            document.getElementById('quotationResult').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Print the quotation
+        function printQuotation() {
+            const originalContents = document.body.innerHTML;
+            const printContents = document.getElementById('quotationResult').innerHTML;
+            
+            document.body.innerHTML = `
+                <div style="font-family: 'Times New Roman'; padding: 20px;">
+                    ${printContents}
+                </div>
+            `;
+            
+            // Add print-specific styles
+            const style = document.createElement('style');
+            style.innerHTML = `
+                @media print {
+                    body {
+                        font-family: "Times New Roman", Times, serif !important;
+                    }
+                    .header h1 {
+                        font-size: 18pt !important;
+                        font-weight: bold !important;
+                        color: green !important;
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+                    }
+                    th {
+                        font-size: 14pt !important;
+                        background-color: black !important;
+                        color: white !important;
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+                    }
+                    .total-row {
+                        font-size: 14pt !important;
+                        background-color: darkblue !important;
+                        color: white !important;
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            window.print();
+            document.body.innerHTML = originalContents;
+            document.getElementById('quotationResult').classList.remove('hidden');
+        }
+        
+        // Initialize the form
+        document.addEventListener('DOMContentLoaded', function() {
+            togglePropertyFields();
+            toggleDepositInput();
+            toggleCommissionInput();
+        });
+    </script>
+</body>
+</html>
